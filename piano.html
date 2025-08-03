@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <link rel="stylesheet" href="style.css">
+<title>Simple Piano </title>
+<style>
+  body {
+    background:#1e1e2f;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 2rem;
+  }
+  .piano {
+    display: flex;
+    justify-content: center;
+    gap: 5px;
+    margin-top: 2rem;
+  }
+  .key {
+    width: 50px;
+    height: 180px;
+    background: white;
+    border: 1px solid #666;
+    color: black;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    cursor: pointer;
+    user-select: none;
+    position: relative;
+    font-size: 12px;
+  }
+  .key.active {
+    background: #ddd;
+  }
+  .label {
+    margin-bottom: 5px;
+  }
+</style>
+</head>
+<body>
+
+<h1>🎹 Piano</h1>
+<p>Click or press keys Q to P</p>
+
+<div class="piano" id="piano"></div>
+<p><a href="index.html">⬅️ Back to Home</a></p>
+<script>
+  const keys = ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o'];
+  const notes = ['E5', 'C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4', 'C5'];
+
+
+  const audioMap = {};
+  notes.forEach(note => {
+    const audio = new Audio('piano-sounds/' + note + '.wav');
+    audioMap[note] = audio;
+  });
+
+  const piano = document.getElementById('piano');
+
+  notes.forEach((note, i) => {
+    const keyDiv = document.createElement('div');
+    keyDiv.classList.add('key');
+    keyDiv.dataset.note = note;
+    keyDiv.dataset.key = keys[i];
+    keyDiv.innerHTML = `<div class="label">${note}<br>(${keys[i].toUpperCase()})</div>`;
+    piano.appendChild(keyDiv);
+  });
+
+  function playNote(note) {
+    const audio = audioMap[note];
+    if (!audio) return;
+    audio.currentTime = 0;
+    audio.play();
+    const keyDiv = document.querySelector(`.key[data-note="${note}"]`);
+    if (keyDiv) {
+      keyDiv.classList.add('active');
+      setTimeout(() => keyDiv.classList.remove('active'), 150);
+    }
+  }
+
+  piano.addEventListener('click', e => {
+    const keyDiv = e.target.closest('.key');
+    if (!keyDiv) return;
+    playNote(keyDiv.dataset.note);
+  });
+
+  document.addEventListener('keydown', e => {
+    const pressedKey = e.key.toLowerCase();
+    const index = keys.indexOf(pressedKey);
+    if (index !== -1) {
+      playNote(notes[index]);
+    }
+  });
+</script>
